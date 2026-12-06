@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1205 儀表版 - 美股與台股盤後風控監控</title>
+  <style>
+    :root {
+      --bg-page: #f2f2f7;
+      --bg-card: #ffffff;
+      --bg-subcard: #f8f9fa;
+      --text-primary: #1c1c1e;
+      --text-secondary: #6e6e73;
+      --text-muted: #8e8e93;
+      --border-light: #e5e5ea;
+      --green: #28a745;
+      --green-bg: #eaf7ee;
+      --red: #dc3545;
+      --red-bg: #fdebec;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --blue: #007aff;
+      --blue-bg: #eef6ff;
+      --track-bg: #e5e5ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      text-align: center;
+      padding: 6px 0 12px;
+    }
+    .top-bar h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .top-bar .subtitle {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Section Header */
+    .sec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 18px 2px 8px;
+    }
+    .sec-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+    .sec-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      margin-bottom: 10px;
+    }
+
+    /* Top Alert Banner */
+    .alert-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .alert-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #92400e;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .alert-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: #78350f;
+    }
+    .alert-list li {
+      margin-bottom: 4px;
+    }
+    .alert-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Index 2x3 Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .index-box {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+    .index-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .index-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+    .index-chg {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .down { color: var(--green); }
+    .up { color: var(--red); }
+
+    .note-box {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* DCA Threshold Bar */
+    .dca-track-wrap {
+      position: relative;
+      padding: 22px 0 8px;
+    }
+    .dca-track {
+      height: 10px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #e5e5ea 0%, #e5e5ea 16.6%, #e7d8be 16.6%, #e7d8be 100%);
+      position: relative;
+    }
+    .marker-threshold {
+      position: absolute;
+      left: 16.6%;
+      top: -6px;
+      width: 2.5px;
+      height: 22px;
+      background: #1c1c1e;
+    }
+    .marker-threshold-label {
+      position: absolute;
+      left: 16.6%;
+      top: -24px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .marker-current {
+      position: absolute;
+      left: 47.25%;
+      top: -6px;
+      width: 2.5px;
+      height: 22px;
+      background: var(--red);
+    }
+    .marker-current-label {
+      position: absolute;
+      left: 47.25%;
+      top: 18px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+      white-space: nowrap;
+    }
+    .dca-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    .dca-desc {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    /* Distance Bars */
+    .dist-row {
+      display: grid;
+      grid-template-columns: 108px 1fr 54px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 12.5px;
+    }
+    .dist-label {
+      color: var(--text-primary);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .dist-bar-bg {
+      height: 10px;
+      background: #ececf0;
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    .dist-center-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: #c7c7cc;
+      z-index: 2;
+    }
+    .dist-fill-up {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      background: var(--red);
+      border-radius: 0 5px 5px 0;
+    }
+    .dist-fill-down {
+      position: absolute;
+      right: 50%;
+      top: 0;
+      bottom: 0;
+      background: var(--green);
+      border-radius: 5px 0 0 5px;
+    }
+    .dist-pct {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .current-banner {
+      background: #eef6f1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin: 6px 0;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .caption-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* Interactive Filter & Search for Stock Levels */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subcard);
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border-light);
+      background: var(--bg-subcard);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      background: var(--text-primary);
+      color: #fff;
+      border-color: var(--text-primary);
+    }
+
+    .stock-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .stock-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .stock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .stock-ticker {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .badge-etf { background: var(--blue-bg); color: var(--blue); }
+    .badge-tech { background: #f3e8ff; color: #7e22ce; }
+    .badge-global { background: var(--green-bg); color: var(--green); }
+    .badge-warn { background: var(--red-bg); color: var(--red); }
+
+    .stock-price-ref {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 3px;
+    }
+    .stock-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Philosophy & Rules Rows */
+    .rule-row {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .rule-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .rule-tag {
+      font-weight: 700;
+      color: #0284c7;
+      margin-right: 6px;
+    }
+
+    /* Disclaimer Footer */
+    .disclaimer-card {
+      background: #f8f9fa;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-top: 14px;
+    }
+    .disclaimer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+      margin: 0 0 5px;
+    }
+    .disclaimer-text {
+      margin: 0;
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="top-bar">
+      <h1>1205 儀表版.html</h1>
+      <div class="subtitle">12/4 美台股盤後數據與風控監控（12/5 週末休市版）</div>
+    </div>
+
+    <!-- 最前面提醒：台股供應鏈與 2027 年操作紀律 -->
+    <div class="alert-card">
+      <div class="alert-title">🚨 最前面提醒：台股供應鏈、跨產業分散與 2027 年操作紀律</div>
+      <ul class="alert-list">
+        <li><strong>台股供應鏈與集中度風險：</strong>若美股科技巨頭因債務與現金流疑慮縮減資本支出，將直接衝擊高度依賴美系大客戶的台股 AI 供應鏈；且 0050 電子比重高達八成，宜適度納入全球金融、醫療、消費一軍龍頭降低單一產業波動。</li>
+        <li><strong>2027 年三大核心紀律：</strong>① <strong>謹慎看待反彈</strong>（防範缺乏基本面兌現的「逃命波」，不盲目追高）；② <strong>嚴禁融資開槓桿</strong>（避免劇烈震盪斷頭）；③ <strong>拉高現金配置比例</strong>（保留彈性與容錯率，維持 7:3 股現比與 15 檔上限）。</li>
+      </ul>
+    </div>
+
+    <!-- 大盤收盤 -->
+    <div class="sec-header">
+      <h2 class="sec-title">大盤收盤</h2>
+      <span class="sec-meta">12/4 收盤基準</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="index-box">
+        <div class="index-name">S&amp;P 500</div>
+        <div class="index-val">7,297.07</div>
+        <div class="index-chg down">-1.47%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">Nasdaq</div>
+        <div class="index-val">24,186.78</div>
+        <div class="index-chg down">-2.37%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">道瓊</div>
+        <div class="index-val">50,760.79</div>
+        <div class="index-chg down">-0.77%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">費半 SOX</div>
+        <div class="index-val">9,362.48</div>
+        <div class="index-chg down">-6.40%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">NVDA</div>
+        <div class="index-val">$138.81</div>
+        <div class="index-chg down">-7.81%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">TSM ADR</div>
+        <div class="index-val">$358.58</div>
+        <div class="index-chg down">-4.65%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="note-box">
+        四大指數與費半 -6.40%（9,362.48）；NVDA -7.81% 收 $138.81（盤中低點 $136.51）、TSM ADR -4.65% 收 $358.58；11 月非農新增 -6,000 人（預期約 +9 萬）、失業率 4.0%；台股 12/4 大跌 1,079.63 點收 40,963.46 點（-2.57%），三大法人賣超約 387～411 億元，期貨淨空單約 10.36 萬口；台指期夜盤收 40,698 點（+0.04%）。
+      </div>
+    </div>
+
+    <!-- 定期定額加選門檻 -->
+    <div class="sec-header">
+      <h2 class="sec-title">定期定額加選門檻</h2>
+      <span class="sec-meta">距52週收盤高點 7,818.93</span>
+    </div>
+
+    <div class="card">
+      <div class="dca-track-wrap">
+        <div class="dca-track">
+          <div class="marker-threshold-label">-3%門檻</div>
+          <div class="marker-threshold"></div>
+          <div class="marker-current"></div>
+          <div class="marker-current-label">-6.67%</div>
+        </div>
+        <div class="dca-ticks">
+          <span>-1%</span>
+          <span>-5%</span>
+          <span>-9%</span>
+          <span>-13%</span>
+        </div>
+      </div>
+      <div class="dca-desc">
+        S&amp;P 7,297.07，低於門檻 <strong>7,584.36</strong> 約 <strong>287.29 點</strong>（需再漲約 3.94%）。規則看下單日前一交易日收盤：<strong>12/4 收盤已對應 12/7（一）</strong>，條件成立；下一個是 <strong>12/14（一）收盤 → 12/15（二）</strong>。是否加選以您的帳戶為準。
+      </div>
+    </div>
+
+    <!-- S&P 500 距各點位 -->
+    <div class="sec-header">
+      <h2 class="sec-title">S&amp;P 500 距各點位</h2>
+      <span class="sec-meta">現價 7,297.07</span>
+    </div>
+
+    <div class="card" id="sp500-card"></div>
+
+    <!-- Nasdaq 距各點位 -->
+    <div class="sec-header">
+      <h2 class="sec-title">Nasdaq 24,186.78</h2>
+      <span class="sec-meta">關卡距離</span>
+    </div>
+
+    <div class="card" id="nasdaq-card"></div>
+
+    <!-- 全標的開倉 / 加倉 / 觀察價位 -->
+    <div class="sec-header">
+      <h2 class="sec-title">全標的開倉／加倉／觀察價位</h2>
+      <span class="sec-meta">參考區間，非投資建議</span>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="stockSearch" class="search-input" placeholder="搜尋代號或名稱（例如：NVDA、BRK、VOO、Visa、COST）..." />
+        <div class="pill-group" id="categoryPills">
+          <button class="pill-btn active" data-cat="all">全部標的</button>
+          <button class="pill-btn" data-cat="etf">核心 ETF / 防禦</button>
+          <button class="pill-btn" data-cat="tech">科技 / AI / 半導體</button>
+          <button class="pill-btn" data-cat="global">跨產業一軍龍頭</button>
+        </div>
+      </div>
+      <div id="stockList"></div>
+    </div>
+
+    <!-- 巴菲特心法與 7:3 風控紀律 -->
+    <div class="sec-header">
+      <h2 class="sec-title">巴菲特心法與 7:3 風控紀律</h2>
+      <span class="sec-meta">策略架構</span>
+    </div>
+
+    <div class="card">
+      <div class="rule-row"><span class="rule-tag">能力圈 / 偉大公司</span>只買看得懂的；合理價買偉大護城河企業，避開價值陷阱；美股看本益比區間、台股看短期 EPS。</div>
+      <div class="rule-row"><span class="rule-tag">逆向 + 7:3 守門員</span>別人恐懼我貪婪；維持 <strong>70% 現股／ETF ＋ 30% 保本流動性現金（守門員）</strong>，保留波動中的選擇權。</div>
+      <div class="rule-row"><span class="rule-tag">安全邊際 &amp; 15 檔上限</span>不追高、左側少量多批分層承接；全帳戶持股控制在 <strong>15 檔以內</strong>，集中資源於最高品質標的。</div>
+      <div class="rule-row"><span class="rule-tag">嚴禁融資槓桿</span><strong>全程零槓桿</strong>，防範劇烈震盪遭斷頭；標普觸及 <strong>6,253.36 點（-20% 熊市底線）</strong> 前不動用 NTSD（20 或 30 股）。</div>
+      <div class="rule-row"><span class="rule-tag">待在市場</span>Time in the market &gt; Timing，降低情緒追殺與短線內耗。</div>
+    </div>
+
+    <!-- 今日事件與週曆 -->
+    <div class="sec-header">
+      <h2 class="sec-title">今日事件與週曆</h2>
+      <span class="sec-meta">12/5 週末版</span>
+    </div>
+
+    <div class="card">
+      <div class="rule-row"><span class="rule-tag">12/5（六）今天</span>美股、台股休市；定期定額原訂日順延 <strong>12/7（一）</strong>。</div>
+      <div class="rule-row"><span class="rule-tag">12/7（一）</span>台股週一開盤，觀察台積電與半導體能否止穩、成交量是否收斂。</div>
+      <div class="rule-row"><span class="rule-tag">12/8～12/9</span>聯準會利率決議（台灣 12/10 03:00，市場關注 2027 點陣圖）與 12/9 博通（AVGO）財報。</div>
+      <div class="rule-row"><span class="rule-tag">12/10（四）</span>台灣時間 21:30 公布美國 11 月 CPI；後續留意 12/14 甲骨文（ORCL）財報。</div>
+    </div>
+
+    <!-- 免責聲明區塊 -->
+    <div class="disclaimer-card">
+      <div class="disclaimer-title">⚠️ 免責聲明與使用提醒</div>
+      <p class="disclaimer-text">
+        本儀表版所載之大盤點位、支撐與壓力區間、定期定額門檻、全標的參考價位及風控策略，僅供盤勢整理與個人風險控管參考，<strong>不構成任何形式之投資建議、買賣邀約或獲利保證</strong>。金融市場具波動風險，投資人應依自身風險承受度、資金水位與投資目標獨立審慎判斷並自負盈虧。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const sp500Levels = [
+      { label: "歷史收盤高 7,818.93", pct: 7.2, dir: "up" },
+      { label: "老李前高 7,800", pct: 6.9, dir: "up" },
+      { label: "6月防線 7,620.90", pct: 4.4, dir: "up" },
+      { label: "老李支撐 7,610", pct: 4.3, dir: "up" },
+      { label: "門檻 7,584.36", pct: 3.9, dir: "up" },
+      { label: "半年線 7,578", pct: 3.8, dir: "up" },
+      { label: "整數 7,500", pct: 2.8, dir: "up" },
+      { label: "陽光 7,400", pct: 1.4, dir: "up" },
+      { label: "老李壓力 7,300", pct: 0.0, dir: "up" },
+      { isCurrent: true, label: "▶ 現價 7,297.07" },
+      { label: "陽光年線 7,250", pct: -0.6, dir: "down" },
+      { label: "老李支撐 7,000", pct: -4.1, dir: "down" },
+      { label: "老李下看 6,900（前低6,882）", pct: -5.4, dir: "down" },
+      { label: "老李15%線 6,646", pct: -8.9, dir: "down" },
+      { label: "-20%底線 6,253", pct: -14.3, dir: "down" }
+    ];
+
+    const nasdaqLevels = [
+      { label: "整數 25,000", pct: 3.4, dir: "up" },
+      { isCurrent: true, label: "▶ 現價 24,186.78" },
+      { label: "老李 24,000", pct: -0.8, dir: "down" },
+      { label: "老李 22,600（W底觀察）", pct: -6.6, dir: "down" },
+      { label: "老李 22,000", pct: -9.0, dir: "down" }
+    ];
+
+    function renderLevels(containerId, levels, footerText) {
+      const el = document.getElementById(containerId);
+      const maxAbs = 15;
+      let html = "";
+      levels.forEach(item => {
+        if (item.isCurrent) {
+          html += `<div class="current-banner"><span>${item.label}</span><span>基準點位</span></div>`;
+          return;
+        }
+        const widthPct = Math.min(50, Math.max(1.5, (Math.abs(item.pct) / maxAbs) * 50));
+        const fillHtml = item.dir === "up"
+          ? `<div class="dist-fill-up" style="width:${widthPct}%"></div>`
+          : `<div class="dist-fill-down" style="width:${widthPct}%"></div>`;
+        const pctStr = item.pct >= 0 ? `+${item.pct.toFixed(1)}%` : `${item.pct.toFixed(1)}%`;
+        const cls = item.dir === "up" ? "up" : "down";
+        html += `
+          <div class="dist-row">
+            <div class="dist-label">${item.label}</div>
+            <div class="dist-bar-bg">
+              <div class="dist-center-line"></div>
+              ${fillHtml}
+            </div>
+            <div class="dist-pct ${cls}">${pctStr}</div>
+          </div>
+        `;
+      });
+      if (footerText) {
+        html += `<div class="caption-note">${footerText}</div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    renderLevels(
+      "sp500-card",
+      sp500Levels,
+      "右紅＝需再上漲、左綠＝需再下跌。距離整理，非買賣建議；6,253.36 點（-20%）觸發 NTSD（20 或 30 股）買進條件，現階段尚未觸及。"
+    );
+
+    renderLevels(
+      "nasdaq-card",
+      nasdaqLevels,
+      "收盤若守不住 24,000 易回踩 22,600 附近構築 W 雙底；距離整理，非買賣建議。"
+    );
+
+    const stocks = [
+      { ticker: "BRK.B（波克夏）", cat: "etf", badge: "核心防禦", badgeCls: "badge-etf", price: "$542 / $530 / $512", note: "定位主力中後衛防禦壓艙石，左側分批建倉／加碼參考。" },
+      { ticker: "XLK（科技 ETF）", cat: "etf", badge: "核心 ETF", badgeCls: "badge-etf", price: "$155 / $148（參考價 $161.85）", note: "科技核心 ETF 階梯觀察，少量多批低吸。" },
+      { ticker: "QQQ（那斯達克 100 ETF）", cat: "etf", badge: "核心 ETF", badgeCls: "badge-etf", price: "$646 / $634 / $608（盤中參考 $660.29 / $655.29）", note: "那斯達克 100 多層級回調觀察點位。" },
+      { ticker: "VOO（標普 500 ETF）", cat: "etf", badge: "核心 ETF", badgeCls: "badge-etf", price: "$663 / $646 / $635", note: "標普 500 核心防禦／指數配置階梯參考（留意科技佔約三成）。" },
+      { ticker: "NVDA（輝達）", cat: "tech", badge: "AI / 半導體", badgeCls: "badge-tech", price: "$125 左右（前波低點；另見 $150 以下長線觀察 / $124.5 爆量低點）", note: "12/4 收 $138.81（-7.81%）；倉位較輕者可觀察前波低點區，已滿倉者封倉不追高。" },
+      { ticker: "AMD（超微）", cat: "tech", badge: "AI / 半導體", badgeCls: "badge-tech", price: "$430（第一支撐）/ $400（第二支撐）", note: "隨晶片股回調分層觀察支撐，避免單筆打滿。" },
+      { ticker: "MU（美光）", cat: "tech", badge: "存儲 / 半導體", badgeCls: "badge-tech", price: "$660 附近（另見 $700 以下開倉 / $468 深跌支撐）", note: "列入存儲類股觀察名單，依資金微調分批進場。" },
+      { ticker: "MSFT（微軟）", cat: "tech", badge: "大型科技", badgeCls: "badge-tech", price: "$430 附近", note: "大型科技回調重要支撐參考，留意回測承接位。" },
+      { ticker: "GOOGL（谷歌）", cat: "tech", badge: "大型科技", badgeCls: "badge-tech", price: "$272（第一加倉）/ $260（第二加倉）", note: "採階梯式加倉，等待回測區間再分批承接。" },
+      { ticker: "AVGO（博通）", cat: "tech", badge: "AI / 晶片", badgeCls: "badge-tech", price: "$290 附近", note: "剛建倉續抱，重點關注 12/9 財報與 ASIC 訂單兌現。" },
+      { ticker: "TSM（台積電）", cat: "tech", badge: "晶圓代工", badgeCls: "badge-tech", price: "列入明年調倉觀察名單", note: "不急於第一波跌深搶反彈，視 15 檔名額與大盤位階安排。" },
+      { ticker: "TSLA（特斯拉）", cat: "tech", badge: "科技成長", badgeCls: "badge-tech", price: "暫無新增開倉／加倉價位", note: "維持既有倉位上限，不盲目追高。" },
+      { ticker: "ORCL（甲骨文）", cat: "tech", badge: "風控調整", badgeCls: "badge-warn", price: "不建議加倉（計畫年底前出清）", note: "考量與 OpenAI 高度綁定之債務與現金流風險，規劃出清騰出 15 檔名額。" },
+      { ticker: "ANT（新股）", cat: "tech", badge: "風控警示", badgeCls: "badge-warn", price: "切勿追高（發行價 $83）", note: "新股波動大，先前 $90 以下參與打新獲利約 40% 者建議見好就收。" },
+      { ticker: "V / BLK / JPM（金融支付一軍）", cat: "global", badge: "跨產業金融 (XLF)", badgeCls: "badge-global", price: "觀察 Forward P/E 回落合理區間分批", note: "Visa（跨境交易與加值服務）、貝萊德（AUM 淨流入）、摩根大通（淨利息收入），降低科技單邊波動。" },
+      { ticker: "ISRG / LLY / UNH（醫療保健一軍）", cat: "global", badge: "跨產業醫療 (XLV)", badgeCls: "badge-global", price: "觀察合理本益比區間左側分批", note: "直覺手術（手術執行量）、禮來（GLP-1 產能與給付）、聯合健康（MCR 賠付率）；MRNA 波動較高僅列技術觀察。" },
+      { ticker: "COST / WMT / PG（消費龍頭一軍）", cat: "global", badge: "跨產業消費 (XLP/XLY)", badgeCls: "badge-global", price: "估值過熱不追高，待回落合理區間觀察", note: "好市多（同店銷售與 90%+ 續卡率）、沃爾瑪（全通路與廣告業務）、寶僑（有機銷量成長）。" }
+    ];
+
+    let currentCat = "all";
+    let currentQuery = "";
+
+    function renderStocks() {
+      const listEl = document.getElementById("stockList");
+      const filtered = stocks.filter(s => {
+        const matchCat = currentCat === "all" || s.cat === currentCat;
+        const q = currentQuery.trim().toLowerCase();
+        const matchQ = !q || s.ticker.toLowerCase().includes(q) || s.price.toLowerCase().includes(q) || s.note.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="caption-note" style="text-align:center;padding:12px 0;">查無符合條件的標的，請嘗試其他關鍵字。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(s => `
+        <div class="stock-item">
+          <div class="stock-top">
+            <span class="stock-ticker">${s.ticker}</span>
+            <span class="badge ${s.badgeCls}">${s.badge}</span>
+          </div>
+          <div class="stock-price-ref">參考區間／策略：${s.price}</div>
+          <div class="stock-note">${s.note}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("stockSearch").addEventListener("input", e => {
+      currentQuery = e.target.value;
+      renderStocks();
+    });
+
+    document.getElementById("categoryPills").addEventListener("click", e => {
+      if (!e.target.classList.contains("pill-btn")) return;
+      document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      currentCat = e.target.dataset.cat;
+      renderStocks();
+    });
+
+    renderStocks();
+  </script>
+</body>
+</html>
