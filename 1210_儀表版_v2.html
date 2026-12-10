@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>12/10 美台股盤後與盤前風控監控儀表版</title>
+  <style>
+    :root {
+      --bg-page: #f2f2f7;
+      --bg-card: #ffffff;
+      --bg-subcard: #f8f9fa;
+      --text-primary: #1c1c1e;
+      --text-secondary: #6e6e73;
+      --text-muted: #8e8e93;
+      --border-light: #e5e5ea;
+      --green: #28a745;
+      --green-bg: #eaf7ee;
+      --red: #dc3545;
+      --red-bg: #fdebec;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --blue: #007aff;
+      --blue-bg: #eef6ff;
+      --track-bg: #e5e5ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      text-align: center;
+      padding: 8px 0 12px;
+    }
+    .top-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .top-bar h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+    }
+    .top-bar .subtitle {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .top-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .toggle-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .toggle-all-btn:active {
+      background: #ececf0;
+    }
+
+    /* Section Header */
+    .sec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 2px 8px;
+    }
+    .sec-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+    .sec-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sec-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .sec-toggle-btn {
+      border: 1px solid #d1d5db;
+      background: var(--bg-card);
+      color: #0369a1;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sec-toggle-btn:active {
+      background: #eef6ff;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      margin-bottom: 10px;
+    }
+
+    /* Top Alert Banner */
+    .alert-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .alert-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #92400e;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .alert-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: #78350f;
+    }
+    .alert-list li {
+      margin-bottom: 4px;
+    }
+    .alert-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Index 2x3 Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .index-box {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+    .index-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .index-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+    .index-chg {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .down { color: var(--green); }
+    .up { color: var(--red); }
+
+    .note-box {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Fed 2027 Dot Plot Mini Table */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .mini-table th,
+    .mini-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      vertical-align: top;
+    }
+    .mini-table th {
+      background: var(--bg-subcard);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .mini-table tr:last-child td {
+      border-bottom: none;
+    }
+    .pill-hawk {
+      display: inline-block;
+      background: var(--amber-bg);
+      color: #92400e;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* DCA Threshold Bar */
+    .dca-track-wrap {
+      position: relative;
+      padding: 22px 0 8px;
+    }
+    .dca-track {
+      height: 10px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #e5e5ea 0%, #e5e5ea 16.67%, #e7d8be 16.67%, #e7d8be 100%);
+      position: relative;
+    }
+    .marker-threshold {
+      position: absolute;
+      left: 16.67%;
+      top: -6px;
+      width: 2.5px;
+      height: 22px;
+      background: #1c1c1e;
+    }
+    .marker-threshold-label {
+      position: absolute;
+      left: 16.67%;
+      top: -24px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .marker-current {
+      position: absolute;
+      left: 51.42%;
+      top: -6px;
+      width: 2.5px;
+      height: 22px;
+      background: var(--red);
+    }
+    .marker-current-label {
+      position: absolute;
+      left: 51.42%;
+      top: 18px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+      white-space: nowrap;
+    }
+    .dca-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    .dca-desc {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    /* Distance Bars */
+    .dist-row {
+      display: grid;
+      grid-template-columns: 108px 1fr 54px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 12.5px;
+    }
+    .dist-label {
+      color: var(--text-primary);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .dist-bar-bg {
+      height: 10px;
+      background: #ececf0;
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    .dist-center-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: #c7c7cc;
+      z-index: 2;
+    }
+    .dist-fill-up {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      background: var(--red);
+      border-radius: 0 5px 5px 0;
+    }
+    .dist-fill-down {
+      position: absolute;
+      right: 50%;
+      top: 0;
+      bottom: 0;
+      background: var(--green);
+      border-radius: 5px 0 0 5px;
+    }
+    .dist-pct {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .current-banner {
+      background: #eef6f1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin: 6px 0;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .caption-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* Interactive Filter & Search for Stock Levels */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subcard);
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border-light);
+      background: var(--bg-subcard);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      background: var(--text-primary);
+      color: #fff;
+      border-color: var(--text-primary);
+    }
+
+    .stock-item {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .stock-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .stock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .stock-ticker {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-etf { background: var(--blue-bg); color: var(--blue); }
+    .badge-tech { background: #f3e8ff; color: #7e22ce; }
+    .badge-global { background: var(--green-bg); color: var(--green); }
+    .badge-warn { background: var(--red-bg); color: var(--red); }
+    .badge-updated { background: var(--amber-bg); color: #b45309; }
+
+    /* Multi-line Price Reference Layout */
+    .price-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 5px;
+    }
+    .stock-price-main {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0369a1;
+      line-height: 1.4;
+    }
+    .stock-price-sub {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+      background: #f3f4f6;
+      border-left: 2.5px solid #9ca3af;
+      padding: 2px 8px;
+      border-radius: 4px;
+      line-height: 1.4;
+    }
+    .stock-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Collapse Footer Action */
+    .list-expand-footer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+      text-align: center;
+    }
+    .expand-wide-btn {
+      width: 100%;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-light);
+      color: #0369a1;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .expand-wide-btn:active {
+      background: #eef6ff;
+    }
+
+    /* Philosophy & Rules Rows */
+    .rule-row {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .rule-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .rule-tag {
+      font-weight: 700;
+      color: #0284c7;
+      margin-right: 6px;
+    }
+
+    /* Disclaimer Footer */
+    .disclaimer-card {
+      background: #f8f9fa;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-top: 14px;
+    }
+    .disclaimer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+      margin: 0 0 5px;
+    }
+    .disclaimer-text {
+      margin: 0;
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="top-bar">
+      <div class="top-kicker">DAILY RISK &amp; LEVEL MONITOR</div>
+      <h1>12/10 美台股盤後與盤前風控監控</h1>
+      <div class="subtitle">12/9 美股收盤基準・FOMC 升息 1 碼・AVGO 財報更新版</div>
+      <div class="top-actions">
+        <button type="button" id="toggleAllListsBtn" class="toggle-all-btn">收合全部長清單 ▴</button>
+      </div>
+    </div>
+
+    <!-- 最前面提醒：台股供應鏈、跨產業分散與 2027 年操作紀律 -->
+    <div class="alert-card">
+      <div class="alert-title">🚨 最前面提醒：台股供應鏈、跨產業分散與 2027 年操作紀律</div>
+      <ul class="alert-list">
+        <li><strong>台股供應鏈與集中度風險：</strong>美股科技資本支出回收檢視與 AI 晶片出口合規審查持續發酵，直接牽動台股 AI 供應鏈；且 0050 電子比重高達八成，宜適度納入全球金融、醫療、消費一軍龍頭降低單一產業波動。</li>
+        <li><strong>2027 年三大核心紀律：</strong>① <strong>謹慎看待反彈</strong>（期貨夜盤強彈但外資現貨連賣、期貨淨空單仍高，防範逃命波、不追開高）；② <strong>嚴禁融資開槓桿</strong>（高利率維持較久，避免震盪斷頭）；③ <strong>拉高現金配置比例</strong>（保留彈性與容錯率，維持 7:3 股現比與 15 檔上限）。</li>
+      </ul>
+    </div>
+
+    <!-- 大盤收盤 -->
+    <div class="sec-header">
+      <h2 class="sec-title">大盤收盤</h2>
+      <span class="sec-meta">12/9 美股收盤基準</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="index-box">
+        <div class="index-name">S&amp;P 500</div>
+        <div class="index-val">7,258.07</div>
+        <div class="index-chg up">+0.01%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">Nasdaq</div>
+        <div class="index-val">24,063.38</div>
+        <div class="index-chg up">+0.16%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">道瓊</div>
+        <div class="index-val">50,735.17</div>
+        <div class="index-chg down">-0.01%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">費半 SOX</div>
+        <div class="index-val">9,228.14</div>
+        <div class="index-chg up">+3.29%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">NVDA</div>
+        <div class="index-val">$132.82</div>
+        <div class="index-chg up">+2.28%</div>
+      </div>
+      <div class="index-box">
+        <div class="index-name">TSM ADR</div>
+        <div class="index-val">$341.43</div>
+        <div class="index-chg up">+1.12%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="note-box">
+        12/9 美股在聯準會宣布升息 1 碼至 4.00%–4.25% 後先跌後收斂，標普 500 收平盤 7,258.07（+0.01%）、費半勁揚 +3.29%（9,228.14）；NVDA 遞交 10-Q 後收 $132.82（+2.28%）、TSM ADR 收 $341.43（+1.12%）、MU 因庫藏股回購限制到期飆漲 +11.11%；AVGO 盤後公布 Q4 營收年增 97%、AI 晶片營收年增 245% 並宣布 200 億美元庫藏股；台股 12/9 收 38,633 點（-0.9%），三大法人賣超約 350 億元，外資期貨淨空單約 9.75 萬口，台指期夜盤大漲 1,071 點（+2.77%）收 39,695 點。
+      </div>
+    </div>
+
+    <!-- 聯準會 12/9 決議與 2027 年點陣圖重點 -->
+    <div class="sec-header">
+      <h2 class="sec-title">聯準會 2027 年點陣圖重點</h2>
+      <span class="sec-meta">12/9 FOMC 升息 1 碼</span>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:13.5px;">政策利率調升至 4.00%–4.25%（12:0 通過）</strong>
+        <span class="pill-hawk">2027 點陣圖轉鷹</span>
+      </div>
+      <div class="note-box">
+        18 位提交預測的官員中，<strong>9 位預計 2027 年再升息 2 次（+50 bps）、8 位預計升息 3 次（+75 bps）</strong>，僅 1 位預計降息 2 次，主因通膨仍高於 2% 目標。
+      </div>
+      <table class="mini-table">
+        <thead>
+          <tr>
+            <th>比較維度</th>
+            <th>2022 暴力升息週期</th>
+            <th>2026–2027 本輪週期</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>累計幅度</strong></td>
+            <td>全年累計 425 bps</td>
+            <td>至明年底預估累計約 100 bps</td>
+          </tr>
+          <tr>
+            <td><strong>單次節奏</strong></td>
+            <td>全年 7 次、多次單次 75 bps</td>
+            <td>節奏溫和、單次維持 25 bps</td>
+          </tr>
+          <tr>
+            <td><strong>股市評估</strong></td>
+            <td>引發全年深度系統性熊市</td>
+            <td>壓抑估值但遠不及 2022 破壞力</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 定期定額加選門檻 -->
+    <div class="sec-header">
+      <h2 class="sec-title">定期定額加選門檻</h2>
+      <span class="sec-meta">距52週收盤高點 7,818.93</span>
+    </div>
+
+    <div class="card">
+      <div class="dca-track-wrap">
+        <div class="dca-track">
+          <div class="marker-threshold-label">-3%門檻</div>
+          <div class="marker-threshold"></div>
+          <div class="marker-current"></div>
+          <div class="marker-current-label">-7.17%</div>
+        </div>
+        <div class="dca-ticks">
+          <span>-1%</span>
+          <span>-5%</span>
+          <span>-9%</span>
+          <span>-13%</span>
+        </div>
+      </div>
+      <div class="dca-desc">
+        S&amp;P 7,258.07，低於門檻 <strong>7,584.36</strong> 約 <strong>326.29 點</strong>（需再漲約 4.50%）。規則看下單日前一交易日收盤：12/4 收盤已對應 12/7（一）條件成立；下一個定額基準為 <strong>12/14（一）收盤 → 12/15（二）</strong>。是否加選以您的帳戶為準。
+      </div>
+    </div>
+
+    <!-- S&P 500 距各點位 -->
+    <div class="sec-header">
+      <h2 class="sec-title">S&amp;P 500 距各點位</h2>
+      <div class="sec-right">
+        <span class="sec-meta">現價 7,258.07</span>
+        <button type="button" id="toggleSpBtn" class="sec-toggle-btn">收合點位 ▴</button>
+      </div>
+    </div>
+
+    <div class="card" id="sp500-card"></div>
+
+    <!-- Nasdaq 距各點位 -->
+    <div class="sec-header">
+      <h2 class="sec-title">Nasdaq 24,063.38</h2>
+      <span class="sec-meta">關卡距離</span>
+    </div>
+
+    <div class="card" id="nasdaq-card"></div>
+
+    <!-- 全標的開倉 / 加倉 / 觀察價位 -->
+    <div class="sec-header">
+      <h2 class="sec-title">全標的開倉／加倉／觀察價位</h2>
+      <div class="sec-right">
+        <span class="sec-meta" id="stockCountMeta">全部 17 檔</span>
+        <button type="button" id="toggleStockBtn" class="sec-toggle-btn">收合清單 ▴</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar">
+        <input type="text" id="stockSearch" class="search-input" placeholder="搜尋代號或名稱（例如：AVGO、NVDA、BRK、VOO、Visa）..." />
+        <div class="pill-group" id="categoryPills">
+          <button class="pill-btn active" data-cat="all">全部標的</button>
+          <button class="pill-btn" data-cat="etf">核心 ETF / 防禦</button>
+          <button class="pill-btn" data-cat="tech">科技 / AI / 半導體</button>
+          <button class="pill-btn" data-cat="global">跨產業一軍龍頭</button>
+        </div>
+      </div>
+      <div id="stockList"></div>
+      <div id="stockListFooter" class="list-expand-footer"></div>
+    </div>
+
+    <!-- 巴菲特心法與 7:3 風控紀律 -->
+    <div class="sec-header">
+      <h2 class="sec-title">巴菲特心法與 7:3 風控紀律</h2>
+      <span class="sec-meta">策略架構</span>
+    </div>
+
+    <div class="card">
+      <div class="rule-row"><span class="rule-tag">能力圈 / 偉大公司</span>只買看得懂的；合理價買偉大護城河企業，避開價值陷阱；美股看本益比區間、台股看短期 EPS。</div>
+      <div class="rule-row"><span class="rule-tag">逆向 + 7:3 守門員</span>別人恐懼我貪婪；維持 <strong>70% 現股／ETF ＋ 30% 保本流動性現金（守門員）</strong>，保留高利率震盪中的選擇權。</div>
+      <div class="rule-row"><span class="rule-tag">安全邊際 &amp; 15 檔上限</span>不追高、左側少量多批分層承接；全帳戶持股控制在 <strong>15 檔以內</strong>，集中資源於最高品質標的。</div>
+      <div class="rule-row"><span class="rule-tag">嚴禁融資槓桿</span><strong>全程零槓桿</strong>，防範劇烈震盪遭斷頭；標普觸及 <strong>6,253.36 點（-20% 熊市底線）</strong> 前不動用 NTSD（20 或 30 股）。</div>
+      <div class="rule-row"><span class="rule-tag">待在市場</span>Time in the market &gt; Timing，降低情緒追殺與短線內耗。</div>
+    </div>
+
+    <!-- 今日事件與週曆 -->
+    <div class="sec-header">
+      <h2 class="sec-title">今日事件與週曆</h2>
+      <span class="sec-meta">12/10 週四版</span>
+    </div>
+
+    <div class="card">
+      <div class="rule-row"><span class="rule-tag">12/10（四）今天</span>台積電（2330）除息 7 元、下午公布 11 月營收；<strong>今晚台灣時間 21:30 公布美國 11 月 CPI</strong>（牽動 2027 升息預期）。</div>
+      <div class="rule-row"><span class="rule-tag">12/11（五）</span>美國聯邦政府資金期限截止日，觀察華府財政協商進展與盤面波動。</div>
+      <div class="rule-row"><span class="rule-tag">12/14（一）</span>下一個定期定額收盤觀察基準日（對應 12/15 週二下單），以及甲骨文（ORCL）財報檢驗現金流與算力合約。</div>
+    </div>
+
+    <!-- 免責聲明區塊 -->
+    <div class="disclaimer-card">
+      <div class="disclaimer-title">⚠️ 免責聲明與使用提醒</div>
+      <p class="disclaimer-text">
+        本儀表版所載之大盤點位、支撐與壓力區間、定期定額門檻、全標的參考價位及風控策略，僅供盤勢整理與個人風險控管參考，<strong>不構成任何形式之投資建議、買賣邀約或獲利保證</strong>。金融市場具波動風險，投資人應依自身風險承受度、資金水位與投資目標獨立審慎判斷並自負盈虧。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const sp500Levels = [
+      { label: "歷史收盤高 7,818.93", pct: 7.7, dir: "up", key: true },
+      { label: "老李前高 7,800", pct: 7.5, dir: "up", key: false },
+      { label: "6月防線 7,620.90", pct: 5.0, dir: "up", key: false },
+      { label: "老李支撐 7,610", pct: 4.8, dir: "up", key: false },
+      { label: "門檻 7,584.36", pct: 4.5, dir: "up", key: true },
+      { label: "半年線 7,578", pct: 4.4, dir: "up", key: false },
+      { label: "整數 7,500", pct: 3.3, dir: "up", key: false },
+      { label: "陽光 7,400", pct: 2.0, dir: "up", key: false },
+      { label: "老李壓力 7,300", pct: 0.6, dir: "up", key: true },
+      { isCurrent: true, label: "▶ 現價 7,258.07", key: true },
+      { label: "陽光年線 7,250", pct: -0.1, dir: "down", key: true },
+      { label: "老李支撐 7,000", pct: -3.6, dir: "down", key: true },
+      { label: "老李下看 6,900（前低6,882）", pct: -4.9, dir: "down", key: false },
+      { label: "老李15%線 6,646", pct: -8.4, dir: "down", key: false },
+      { label: "-20%底線 6,253", pct: -13.8, dir: "down", key: true }
+    ];
+
+    const nasdaqLevels = [
+      { label: "整數 25,000", pct: 3.9, dir: "up" },
+      { isCurrent: true, label: "▶ 現價 24,063.38" },
+      { label: "老李 24,000", pct: -0.3, dir: "down" },
+      { label: "老李 22,600（W底觀察）", pct: -6.1, dir: "down" },
+      { label: "老李 22,000", pct: -8.6, dir: "down" }
+    ];
+
+    let isSpCollapsed = false;
+    let isStockCollapsed = false;
+
+    function renderLevels(containerId, levels, footerText, collapsed = false) {
+      const el = document.getElementById(containerId);
+      const maxAbs = 15;
+      const visibleLevels = collapsed ? levels.filter(item => item.key || item.isCurrent) : levels;
+      let html = "";
+      visibleLevels.forEach(item => {
+        if (item.isCurrent) {
+          html += `<div class="current-banner"><span>${item.label}</span><span>基準點位</span></div>`;
+          return;
+        }
+        const widthPct = Math.min(50, Math.max(1.5, (Math.abs(item.pct) / maxAbs) * 50));
+        const fillHtml = item.dir === "up"
+          ? `<div class="dist-fill-up" style="width:${widthPct}%"></div>`
+          : `<div class="dist-fill-down" style="width:${widthPct}%"></div>`;
+        const pctStr = item.pct >= 0 ? `+${item.pct.toFixed(1)}%` : `${item.pct.toFixed(1)}%`;
+        const cls = item.dir === "up" ? "up" : "down";
+        html += `
+          <div class="dist-row">
+            <div class="dist-label">${item.label}</div>
+            <div class="dist-bar-bg">
+              <div class="dist-center-line"></div>
+              ${fillHtml}
+            </div>
+            <div class="dist-pct ${cls}">${pctStr}</div>
+          </div>
+        `;
+      });
+      if (collapsed) {
+        const hiddenCount = levels.length - visibleLevels.length;
+        html += `
+          <div class="list-expand-footer">
+            <button type="button" class="expand-wide-btn" onclick="toggleSpList()">
+              已收合 ${hiddenCount} 個次要關卡・點擊展開全部（14 道點位）▾
+            </button>
+          </div>
+        `;
+      }
+      if (footerText) {
+        html += `<div class="caption-note">${footerText}</div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    const spFooterText = "右紅＝需再上漲、左綠＝需再下跌。距離整理，非買賣建議；6,253.36 點（-20%）觸發 NTSD（20 或 30 股）買進條件，現階段尚未觸及。";
+
+    function updateSpSection() {
+      renderLevels("sp500-card", sp500Levels, spFooterText, isSpCollapsed);
+      const btn = document.getElementById("toggleSpBtn");
+      btn.textContent = isSpCollapsed ? "展開全部 ▾" : "收合點位 ▴";
+      syncGlobalToggleBtn();
+    }
+
+    function toggleSpList() {
+      isSpCollapsed = !isSpCollapsed;
+      updateSpSection();
+    }
+
+    renderLevels(
+      "nasdaq-card",
+      nasdaqLevels,
+      "收盤若守不住 24,000 易回踩 22,600 附近構築 W 雙底；距離整理，非買賣建議。"
+    );
+
+    const stocks = [
+      {
+        ticker: "AVGO（博通）",
+        cat: "tech",
+        badge: "12/10 財報上調",
+        badgeCls: "badge-updated",
+        mainPrice: "最新主力買點：$305 或以下（財報後上調）",
+        subPrice: "歷史參考價位：原 $285–$290",
+        note: "Q4 營收年增 97%、AI 晶片營收年增 245% 至 223 億美元，Q1 財測 387 億美元優於預期並宣布 200 億美元庫藏股；不追高，待回測 $305 或以下分批承接。"
+      },
+      {
+        ticker: "BRK.B（波克夏）",
+        cat: "etf",
+        badge: "核心防禦",
+        badgeCls: "badge-etf",
+        mainPrice: "最新主力買點：$542 / $530",
+        subPrice: "歷史深跌參考：$512",
+        note: "定位主力中後衛防禦壓艙石，左側分批建倉／加碼參考。"
+      },
+      {
+        ticker: "XLK（科技 ETF）",
+        cat: "etf",
+        badge: "核心 ETF",
+        badgeCls: "badge-etf",
+        mainPrice: "最新主力買點：$155 / $148",
+        subPrice: "歷史參考價位：參考價 $161.85",
+        note: "科技核心 ETF 階梯觀察，少量多批低吸。"
+      },
+      {
+        ticker: "QQQ（那斯達克 100 ETF）",
+        cat: "etf",
+        badge: "核心 ETF",
+        badgeCls: "badge-etf",
+        mainPrice: "最新主力買點：$646 / $634 / $608",
+        subPrice: "歷史參考價位：盤中參考 $660.29 / $655.29",
+        note: "那斯達克 100 多層級回調觀察點位。"
+      },
+      {
+        ticker: "VOO（標普 500 ETF）",
+        cat: "etf",
+        badge: "核心 ETF",
+        badgeCls: "badge-etf",
+        mainPrice: "最新主力買點：$663 / $646 / $635",
+        subPrice: "",
+        note: "標普 500 核心防禦／指數配置階梯參考（留意科技佔約三成）。"
+      },
+      {
+        ticker: "NVDA（輝達）",
+        cat: "tech",
+        badge: "AI / 半導體",
+        badgeCls: "badge-tech",
+        mainPrice: "最新主力買點：$125 左右（前波低點）",
+        subPrice: "歷史深跌參考：$150 以下長線觀察 ｜ $124.5 爆量低點",
+        note: "12/9 交卷 10-Q 後收 $132.82（+2.28%）；倉位較輕者可觀察前波低點區，已滿倉者封倉不追高。"
+      },
+      {
+        ticker: "AMD（超微）",
+        cat: "tech",
+        badge: "AI / 半導體",
+        badgeCls: "badge-tech",
+        mainPrice: "最新主力買點：$430（第一支撐）",
+        subPrice: "歷史深跌參考：$400（第二支撐）",
+        note: "隨晶片股震盪分層觀察支撐，避免單筆打滿。"
+      },
+      {
+        ticker: "MU（美光）",
+        cat: "tech",
+        badge: "存儲 / 半導體",
+        badgeCls: "badge-tech",
+        mainPrice: "最新主力買點：$660 附近（另見 $700 以下開倉）",
+        subPrice: "歷史深跌參考：$468 深跌支撐",
+        note: "12/9 因庫藏股回購限制到期飆漲逾 11%；不追高，待回測參考區間再分批觀察。"
+      },
+      {
+        ticker: "MSFT（微軟）",
+        cat: "tech",
+        badge: "大型科技",
+        badgeCls: "badge-tech",
+        mainPrice: "最新主力買點：$430 附近",
+        subPrice: "",
+        note: "大型科技回調重要支撐參考，留意回測承接位。"
+      },
+      {
+        ticker: "GOOGL（谷歌）",
+        cat: "tech",
+        badge: "大型科技",
+        badgeCls: "badge-tech",
+        mainPrice: "最新主力買點：$272（第一加倉）",
+        subPrice: "歷史深跌參考：$260（第二加倉）",
+        note: "採階梯式加倉，等待回測區間再分批承接。"
+      },
+      {
+        ticker: "TSM（台積電）",
+        cat: "tech",
+        badge: "晶圓代工",
+        badgeCls: "badge-tech",
+        mainPrice: "最新觀察策略：列入明年調倉觀察名單",
+        subPrice: "",
+        note: "12/9 ADR 收 $341.43（+1.12%），12/10 台股除息 7 元與公布營收；視 15 檔名額與大盤位階安排。"
+      },
+      {
+        ticker: "TSLA（特斯拉）",
+        cat: "tech",
+        badge: "科技成長",
+        badgeCls: "badge-tech",
+        mainPrice: "最新觀察策略：暫無新增開倉／加倉價位",
+        subPrice: "",
+        note: "維持既有倉位上限，不盲目追高。"
+      },
+      {
+        ticker: "ORCL（甲骨文）",
+        cat: "tech",
+        badge: "風控調整",
+        badgeCls: "badge-warn",
+        mainPrice: "最新風控策略：不建議加倉（計畫年底前出清）",
+        subPrice: "",
+        note: "關注 12/14 財報；考量與 OpenAI 高度綁定之債務與現金流風險，規劃出清騰出 15 檔名額。"
+      },
+      {
+        ticker: "ANT（新股）",
+        cat: "tech",
+        badge: "風控警示",
+        badgeCls: "badge-warn",
+        mainPrice: "最新風控策略：切勿追高",
+        subPrice: "歷史發行參考：發行價 $83",
+        note: "新股波動大，先前 $90 以下參與打新獲利約 40% 者建議見好就收。"
+      },
+      {
+        ticker: "V / BLK / JPM（金融支付一軍）",
+        cat: "global",
+        badge: "跨產業金融 (XLF)",
+        badgeCls: "badge-global",
+        mainPrice: "最新觀察策略：觀察 Forward P/E 回落合理區間分批",
+        subPrice: "",
+        note: "Visa（跨境交易與加值服務）、貝萊德（AUM 淨流入）、摩根大通（淨利息收入），降低科技單邊波動。"
+      },
+      {
+        ticker: "ISRG / LLY / UNH（醫療保健一軍）",
+        cat: "global",
+        badge: "跨產業醫療 (XLV)",
+        badgeCls: "badge-global",
+        mainPrice: "最新觀察策略：觀察合理本益比區間左側分批",
+        subPrice: "",
+        note: "直覺手術（手術執行量）、禮來（GLP-1 產能與給付）、聯合健康（MCR 賠付率）；MRNA 波動較高僅列技術觀察。"
+      },
+      {
+        ticker: "COST / WMT / PG（消費龍頭一軍）",
+        cat: "global",
+        badge: "跨產業消費 (XLP/XLY)",
+        badgeCls: "badge-global",
+        mainPrice: "最新觀察策略：估值過熱不追高，待回落合理區間觀察",
+        subPrice: "",
+        note: "好市多（同店銷售與 90%+ 續卡率）、沃爾瑪（全通路與廣告業務）、寶僑（有機銷量成長）。"
+      }
+    ];
+
+    let currentCat = "all";
+    let currentQuery = "";
+    const COLLAPSED_STOCK_LIMIT = 5;
+
+    function renderStocks() {
+      const listEl = document.getElementById("stockList");
+      const footerEl = document.getElementById("stockListFooter");
+      const metaEl = document.getElementById("stockCountMeta");
+      const toggleBtn = document.getElementById("toggleStockBtn");
+
+      const filtered = stocks.filter(s => {
+        const matchCat = currentCat === "all" || s.cat === currentCat;
+        const q = currentQuery.trim().toLowerCase();
+        const matchQ = !q
+          || s.ticker.toLowerCase().includes(q)
+          || s.mainPrice.toLowerCase().includes(q)
+          || (s.subPrice && s.subPrice.toLowerCase().includes(q))
+          || s.note.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="caption-note" style="text-align:center;padding:12px 0;">查無符合條件的標的，請嘗試其他關鍵字。</div>`;
+        footerEl.innerHTML = "";
+        footerEl.style.display = "none";
+        metaEl.textContent = "0 檔";
+        return;
+      }
+
+      const canCollapse = filtered.length > COLLAPSED_STOCK_LIMIT;
+      const effectiveCollapsed = canCollapse && isStockCollapsed;
+      const visibleStocks = effectiveCollapsed ? filtered.slice(0, COLLAPSED_STOCK_LIMIT) : filtered;
+
+      metaEl.textContent = effectiveCollapsed
+        ? `顯示 ${visibleStocks.length} / ${filtered.length} 檔`
+        : `共 ${filtered.length} 檔`;
+
+      toggleBtn.style.display = canCollapse ? "inline-block" : "none";
+      toggleBtn.textContent = effectiveCollapsed ? `展開全部 (${filtered.length}) ▾` : "收合清單 ▴";
+
+      listEl.innerHTML = visibleStocks.map(s => `
+        <div class="stock-item">
+          <div class="stock-top">
+            <span class="stock-ticker">${s.ticker}</span>
+            <span class="badge ${s.badgeCls}">${s.badge}</span>
+          </div>
+          <div class="price-lines">
+            <div class="stock-price-main">${s.mainPrice}</div>
+            ${s.subPrice ? `<div class="stock-price-sub">${s.subPrice}</div>` : ""}
+          </div>
+          <div class="stock-note">${s.note}</div>
+        </div>
+      `).join("");
+
+      if (canCollapse) {
+        footerEl.style.display = "block";
+        const hiddenCount = filtered.length - visibleStocks.length;
+        footerEl.innerHTML = effectiveCollapsed
+          ? `<button type="button" class="expand-wide-btn" onclick="toggleStockList()">展開其餘 ${hiddenCount} 檔標的（顯示全部 ${filtered.length} 檔）▾</button>`
+          : `<button type="button" class="expand-wide-btn" onclick="toggleStockList()">一鍵收合長清單（僅顯示前 ${COLLAPSED_STOCK_LIMIT} 檔）▴</button>`;
+      } else {
+        footerEl.innerHTML = "";
+        footerEl.style.display = "none";
+      }
+
+      syncGlobalToggleBtn();
+    }
+
+    function toggleStockList() {
+      isStockCollapsed = !isStockCollapsed;
+      renderStocks();
+    }
+
+    function syncGlobalToggleBtn() {
+      const globalBtn = document.getElementById("toggleAllListsBtn");
+      if (!globalBtn) return;
+      const anyCollapsed = isSpCollapsed || isStockCollapsed;
+      globalBtn.textContent = anyCollapsed ? "一鍵展開全部長清單 ▾" : "一鍵收合全部長清單 ▴";
+    }
+
+    document.getElementById("toggleSpBtn").addEventListener("click", toggleSpList);
+    document.getElementById("toggleStockBtn").addEventListener("click", toggleStockList);
+
+    document.getElementById("toggleAllListsBtn").addEventListener("click", () => {
+      const shouldExpand = isSpCollapsed || isStockCollapsed;
+      isSpCollapsed = !shouldExpand;
+      isStockCollapsed = !shouldExpand;
+      updateSpSection();
+      renderStocks();
+    });
+
+    document.getElementById("stockSearch").addEventListener("input", e => {
+      currentQuery = e.target.value;
+      if (currentQuery.trim() !== "") {
+        isStockCollapsed = false;
+      }
+      renderStocks();
+    });
+
+    document.getElementById("categoryPills").addEventListener("click", e => {
+      if (!e.target.classList.contains("pill-btn")) return;
+      document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      currentCat = e.target.dataset.cat;
+      renderStocks();
+    });
+
+    updateSpSection();
+    renderStocks();
+  </script>
+</body>
+</html>
